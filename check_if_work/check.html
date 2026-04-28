@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{direction: ltr;}
+    </style>
+</head>
+<body>
+    <h1>Pokemon List</h1>
+    <select name="Pokemons" id="PokemonSelect">רשימת משתמשים</select></br>
+    <div id="AddPokemonInfo" style="background-color: cyan;padding:10px;">
+        <input id="pokemon_idx" type="hidden">
+        <label for="pokemon_name">Pokemon name</label>
+        <input type="text" id="pokemon_name"><br>
+        <label for="pokemon_num">Pokemon Number</label>
+        <input type="text" id="pokemon_num"><br>
+        <label for="pokemon_type">Pokemon Type</label>
+        <input type="text" id="pokemon_type"><br>
+        <label for="personal">Personal Notes</label>
+        <input type="text" id="personal"><br>
+        <button id="btn_add" onclick="SavePokemonToList()">save</button>
+        <button id="btn_edit" onclick="EditPokemonToList()">change</button>
+    </div><br>
+        <button onclick="check()">Refresh</button><br>
+    <table border="1">
+        <thead>
+            <th></th>
+            <th>Name</th>
+            <th>Number</th>
+            <th>Type</th>
+            <th>Personal Notes</th>
+        </thead>
+        <tbody id="tableBody">
+
+        </tbody>
+        <tr><td colspan="0">
+            <button id="addButton" onclick="showAddForm()">Add it</button>
+        </td></tr>
+    </table>
+    <script>
+        window.onload = function() {
+    check();
+}
+    let AllPokemons=[];
+    async function SetPokemonsSelect() {
+    let s = '<option value="-1">-- Pokemon --</option>';
+    let seenPokemons = new Set();
+    let sortedPokemons = [...AllPokemons].sort(
+        (a, b) => a.name.localeCompare(b.name)
+    );
+    sortedPokemons.forEach(pokemon => {
+        let originalIdx = AllPokemons.indexOf(pokemon);
+        if (!seenPokemons.has(pokemon.name)) {
+            seenPokemons.add(pokemon.name);
+            s += `<option value="${originalIdx}">${pokemon.name}</option>`;
+        }
+    });
+    let select = document.getElementById('PokemonSelect');
+    select.innerHTML = s;
+    select.onchange = filterRowsByName;
+}
+    
+    function filterRowsByName() {
+    let selectedIdx = document.getElementById('PokemonSelect').value;
+    if (selectedIdx == -1) {
+        showPokemonsAsTable();
+        return;
+    }
+    let selectedName = AllPokemons[selectedIdx].name;
+    let html = "";
+    AllPokemons.forEach((row, originalIdx) => {
+        if (row.name === selectedName) {
+            html += "<tr>";
+            html += `<td><button onclick="showEditPokemon(${originalIdx},'${row.name}','${row.number}','${row.type}','${row.personal}')">Edit</button></td>`;
+            html += `<td>${row.name}</td>`;
+            html += `<td>${row.number}</td>`;
+            html += `<td>${row.type}</td>`;
+            html += `<td>${row.personal}</td>`;
+            html += `<td><button onclick="removePokemon(${originalIdx})">Delete</button></td>`;
+            html += "</tr>";
+        }
+    });
+    document.getElementById("tableBody").innerHTML = html;
+}
+    async function getAllPokemons(){
+        let url="/pokemon_check";
+        let response=await fetch(url);
+        let data=await response.json();
+        AllPokemons=data;
+        console.log("data was entered");
+    }
+    function showPokemonsAsTable(){
+        let html="";
+        for(let idx in AllPokemons){
+        let row=AllPokemons[idx];
+        html += "<tr>";
+        html += `<td><button onclick="showEditPokemon(${idx},'${row.name}','${row.number}','${row.type}','${row.personal}');">Edit</button></td>`;
+        html += `<td>${row.name}</td>`;
+        html += `<td>${row.number}</td>`;
+        html += `<td>${row.type}</td>`;
+        html += `<td>${row.personal}</td>`;
+        // if(row.pulse>=row.high*1.2){
+        //     html+=`<td style="background-color:red">${row.pulse}</td>`;
+        // }else{
+        //     html+=`<td>${row.pulse}</td>`;
+        // }
+        // html+=`<td>${row.date}</td>`;
+        html += `<td><button onclick="removePokemon(${idx});">Delete</button></td>`;
+        html += "</tr>";
+        }
+        document.getElementById("tableBody").innerHTML=html;
+    }
+    function showEditPokemon(idx,name,num,type,personal){
+        document.getElementById("pokemon_idx").value=idx;
+        document.getElementById("pokemon_name").value=name;
+        document.getElementById("pokemon_num").value=num;
+        document.getElementById("pokemon_type").value=type;
+        document.getElementById("personal").value=personal;
+        document.getElementById("btn_add").style.display="none";
+        document.getElementById("btn_edit").style.display="block";
+        document.getElementById("AddPokemonInfo").style.display="block";
+    }
+    function showAddForm(){
+        document.getElementById("pokemon_idx").value=-1;
+        document.getElementById("pokemon_name").value="";
+        document.getElementById("pokemon_num").value="";
+        document.getElementById("pokemon_type").value="";
+        document.getElementById("personal").value="";
+        document.getElementById("btn_add").style.display="block";
+        document.getElementById("btn_edit").style.display="none";
+        document.getElementById("AddPokemonInfo").style.display="block";
+    }
+    async function SavePokemonToList(){
+        let name = document.getElementById("pokemon_name").value;
+        let num = document.getElementById("pokemon_num").value;
+        let type = document.getElementById("pokemon_type").value;
+        let personal = document.getElementById("personal").value;
+        let url ="/pokemon_check";
+        let response=await fetch(url,
+            {
+                method:'POST',
+            headers: {
+                'Content-Type':'application/json'
+            },
+            body:JSON.stringify({name:name,num:num,type:type,personal:personal})
+            }
+        );
+        let data=await response.json();
+        await check();
+        document.getElementById("AddPokemonInfo").style.display="none";
+        }
+        async function EditPokemonToList(){
+        let idx  = document.getElementById("pokemon_idx").value;
+        let name = document.getElementById("pokemon_name").value;
+        let num = document.getElementById("pokemon_num").value;
+        let type = document.getElementById("pokemon_type").value;
+        let personal = document.getElementById("personal").value;
+        let body_data=JSON.stringify({id:idx,name:name,num:num,type:type,personal:personal});
+        console.log(body_data);
+        let url ="/pokemon_check";
+        let response=await fetch(url,
+            {
+                method:'put',
+            headers: {
+                'Content-Type':'application/json'
+            },
+            body:body_data
+            }
+        );
+        let data=await response.json();
+        await check();
+        document.getElementById("AddPokemonInfo").style.display="none";
+        }
+        async function removePokemon(idx){
+            let url ="/pokemon_check";
+        let response=await fetch(url,
+            {
+                method:'delete',
+            headers: {
+                'Content-Type':'application/json'
+            },
+            body:JSON.stringify({id:idx})
+            }
+        );
+        let data=await response.json();
+        await check();
+        }
+    async function check(){
+        await getAllPokemons();
+        showPokemonsAsTable();
+        SetPokemonsSelect();
+    }
+    </script>
+</body>
+</html>

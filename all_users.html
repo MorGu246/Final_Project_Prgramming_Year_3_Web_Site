@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>מרכז ההודעות שלי</title>
+</head>
+<body style="background-color: aliceblue; font-family: Arial, sans-serif;">
+
+    <h1>הודעות ושיחות</h1>
+
+    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>חיפוש משתמש חדש:</h3>
+        <input type="text" id="search-input" placeholder="הקלד שם משתמש...">
+        <button onclick="searchUsers()">חפש</button>
+        <div id="search-results"></div>
+    </div>
+
+    <hr>
+
+    <h3>שיחות אחרונות:</h3>
+    <div id="contacts-list">טוען שיחות...</div>
+
+    <script>
+        const currentUser = sessionStorage.getItem('currentUser');
+
+        // פונקציית החיפוש
+        async function searchUsers() {
+            const name = document.getElementById('search-input').value;
+            if (!name) return;
+
+            const response = await fetch(`/auth/search/${name}`);
+            const users = await response.json();
+            const resultsDiv = document.getElementById('search-results');
+            
+            resultsDiv.innerHTML = '';
+            users.forEach(user => {
+                if (user.user_name !== currentUser) {
+                    resultsDiv.innerHTML += `
+                        <p>${user.user_name} 
+                        <button onclick="window.location.href='./chat.html?with=${user.user_name}'">שלח הודעה</button></p>`;
+                }
+            });
+        }
+
+        // --- כאן נכנס הקוד ששאלת עליו ---
+        async function loadContacts() {
+            // אם המשתמש לא מחובר, אין טעם להמשיך
+            if (!currentUser) return;
+
+            try {
+                const response = await fetch(`/auth/contacts/${currentUser}`);
+                const contacts = await response.json();
+                
+                const listDiv = document.getElementById('contacts-list');
+                listDiv.innerHTML = ''; 
+
+                if (contacts.length === 0) {
+                    listDiv.innerHTML = '<p>עדיין אין שיחות. חפש משתמש כדי להתחיל להתכתב!</p>';
+                    return;
+                }
+
+                contacts.forEach(c => {
+                    const div = document.createElement('div');
+                    div.style.border = "1px solid #ccc";
+                    div.style.margin = "10px 0";
+                    div.style.padding = "10px";
+                    div.style.backgroundColor = "white";
+                    div.style.borderRadius = "5px";
+                    
+                    div.innerHTML = `
+                        <strong>${c.contact_name}</strong>
+                        <p style="color: gray; margin: 5px 0;">${c.last_message || 'אין הודעות'}</p>
+                        <button onclick="window.location.href='./chat.html?with=${c.contact_name}'">פתח צ'אט</button>
+                    `;
+                    listDiv.appendChild(div);
+                });
+            } catch (err) {
+                console.error("Error loading contacts:", err);
+            }
+        }
+
+        // מפעילים את הפונקציה פעם אחת כשהדף נטען
+        loadContacts();
+
+        // ומפעילים אותה מחדש כל 3 שניות כדי לבדוק אם test1 שלח ל-test2 הודעה
+        setInterval(loadContacts, 3000); 
+        // ----------------------------------------
+    </script>
+</body>
+</html>

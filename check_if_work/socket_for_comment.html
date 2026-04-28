@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button style="border-radius: 50%;background-color:green;color:white;width:200px;height:200px"
+    name="Shigra" value="0" onclick="backToShigra(this)">חוזרים לשגרה</button>
+    <p id="tx">מצב המצוקה <span id="cur_state">0</span></p>
+        <script>
+        const socket=new WebSocket("ws://localhost:6421");
+        socket.onopen=()=>{
+            console.log("מחובר לשרת");
+            socket.send(JSON.stringify({id:"web"}));
+        }
+        socket.onmessage=(message)=>{ //קליטת הודעות
+            let thisState=document.getElementById('cur_state');
+                thisState.innerText=message.data;
+            console.log(typeof message.data);
+        }
+        function backToShigra(msg){
+            //cur_state="שגרה";
+            socket.send(JSON.stringify({
+                from: "web",
+                to: "espProjectAlert",
+                message: msg.value
+            }));
+        }
+    </script>
+</body>
+</html>

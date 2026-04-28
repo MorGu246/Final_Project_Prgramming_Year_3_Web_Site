@@ -1,0 +1,15 @@
+<h1>תפריט ראשי</h1>
+<button onclick="goToMyProfile()">לפרופיל האישי שלי</button>
+<button onclick="window.location.href='./all_users.html'">רשימת משתמשים (כדי להתכתב)</button>
+
+<script>
+    function goToMyProfile() {
+        const currentUser = sessionStorage.getItem('currentUser');
+        if (currentUser) {
+            window.location.href = `./profile.html?user=${currentUser}`;
+        } else {
+            alert("אינך מחובר!");
+            window.location.href = "./first_page.html";
+        }
+    }
+</script>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Chat</title>
+    <style>
+        #chat-box { width: 300px; height: 400px; border: 1px solid #ccc; overflow-y: scroll; padding: 10px; background: white; }
+        .sent { text-align: right; color: blue; }
+        .received { text-align: left; color: green; }
+    </style>
+</head>
+<body>
+    <h2 id="chat-with-title">Chatting with...</h2>
+    <div id="chat-box"></div>
+    <input type="text" id="msg-input" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+    <script>
+        const currentUser = sessionStorage.getItem('currentUser'); // המשתמש המחובר (test1)
+        const urlParams = new URLSearchParams(window.location.search);
+        const otherUser = urlParams.get('with'); // המשתמש שאיתו מתכתבים (test2)
+        document.getElementById('chat-with-title').innerText = "Chatting with " + otherUser;
+        // פונקציה למשיכת הודעות
+        async function loadMessages() {
+    const currentUser = sessionStorage.getItem('currentUser');
+    const urlParams = new URLSearchParams(window.location.search);
+    const otherUser = urlParams.get('with');
+
+    try {
+        const response = await fetch(`/chat/history/${currentUser}/${otherUser}`);
+        const messages = await response.json();
+        const chatBox = document.getElementById('chat-box');
+
+        // בונים את כל ה-HTML של ההודעות מחדש
+        let chatHTML = '';
+        messages.forEach(msg => {
+            const isMe = msg.sender_name === currentUser;
+            chatHTML += `
+                <div style="text-align: ${isMe ? 'right' : 'left'}; margin: 10px;">
+                    <div style="display: inline-block; padding: 8px 12px; border-radius: 15px; 
+                                background-color: ${isMe ? '#dcf8c6' : '#ffffff'}; 
+                                border: 1px solid #ccc;">
+                        <strong>${msg.sender_name}:</strong> ${msg.message_content}
+                    </div>
+                </div>`;
+        });
+        
+        chatBox.innerHTML = chatHTML;
+        // גלילה אוטומטית למטה כדי לראות את ההודעה האחרונה
+        chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (e) {
+        console.error("Failed to load messages", e);
+    }
+}
+        // שליחת הודעה
+        async function sendMessage() {
+    const currentUser = sessionStorage.getItem('currentUser');
+    const urlParams = new URLSearchParams(window.location.search);
+    const otherUser = urlParams.get('with');
+    const input = document.getElementById('msg-input');
+    const content = input.value.trim();
+
+    if (!content) return;
+
+    // שליחה לשרת
+    const response = await fetch('/chat/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            sender: currentUser,
+            receiver: otherUser,
+            content: content
+        })
+    });
+
+    if (response.ok) {
+        input.value = ''; // מנקה את שדה ההקלדה
+        await loadMessages(); // טוען מחדש את ההודעות כדי ש-test1 יראה את מה שכתב
+    }
+}
+// הפעלת רענון אוטומטי (חשוב כדי ש-test2 יראה הודעות נכנסות)
+setInterval(loadMessages, 2000); 
+loadMessages(); // טעינה ראשונית
+    </script>
+</body>
+</html>

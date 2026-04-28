@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>User Profile</title>
+</head>
+<body>
+    <h1 id="welcomeTitle">Loading profile...</h1>
+    <div id="userInfo">
+        </div>
+    <script>
+        // פונקציה שמוציאה את שם המשתמש מה-URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const profileUser = urlParams.get('user');
+
+        if (profileUser) {
+            document.getElementById('welcomeTitle').innerText = "הפרופיל של " + profileUser;
+            // כאן בהמשך תוכל למשוך נתונים מה-SQL על המשתמש הזה ולהציג אותם
+        } else {
+            document.getElementById('welcomeTitle').innerText = "משתמש לא נמצא";
+        }
+    </script>
+</body>
+</html>

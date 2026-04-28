@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sign up to the site</title>
+</head>
+<body>
+    <h1>sign up</h1>
+    <div style="background-color: blanchedalmond; padding: 20px; border-radius: 8px;">
+        <form id="signupForm" onsubmit="event.preventDefault(); handleSignUp();">
+            <label for="user_name">choose user name:</label>
+            <input type="text" id="user_name" required><br><br>
+            
+            <label for="user_password">choose password:</label>
+            <input type="password" id="user_password" required><br><br>
+            
+            <button type="submit">Create User</button>
+        </form>
+        
+        <br>
+        <button onclick="window.location.href='./first_page.html'">Back to Login</button>
+    </div>
+
+    <script>
+    async function handleSignUp() {
+        const user_name = document.getElementById('user_name').value;
+        const password = document.getElementById('user_password').value;
+
+        if (!user_name || !password) {
+            return alert("Please fill all fields");
+        }
+
+        try {
+            // שים לב לנתיב המעודכן שכולל את /auth
+            const response = await fetch('/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                // השמות user_name ו-password חייבים להתאים לראוטר ולבסיס הנתונים
+                body: JSON.stringify({ user_name: user_name, password: password })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("User created successfully!");
+                window.location.href = "./first_page.html"; // חזרה לדף הכניסה
+            } else {
+                alert(result.message || "Error creating user");
+            }
+        } catch (error) {
+            console.error("Sign-up error:", error);
+            alert("Connection error to the server");
+        }
+    }
+    </script>
+</body>
+</html>

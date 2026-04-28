@@ -1,0 +1,23 @@
+{
+  "name": "pokemon_project_final",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "htmlspecialchars": "^1.0.5",
+    "jsonwebtoken": "^9.0.3",
+    "md5": "^2.3.0",
+    "mysql2": "^3.15.3",
+    "slashes": "^2.0.0"
+  }
+}
